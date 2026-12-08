@@ -20,6 +20,7 @@ import {
 import { decodeResult, encodeResult } from '../src/logic/share.ts';
 import { dueIds, INTERVALS, MAX_BOX, nextDue, reviewCard, weakestIds } from '../src/logic/srs.ts';
 import { mergeState } from '../src/logic/storage.ts';
+import { chooseVoice, englishVoices, syllables, toSpeech } from '../src/logic/voice.ts';
 
 // Deterministic random numbers for repeatable lessons.
 function seeded(seed: number): () => number {
@@ -201,5 +202,64 @@ describe('vocabulary', () => {
       assert.ok(entry.source.length > 0, entry.id);
       if (entry.status !== 'official') assert.ok(entry.note, `${entry.id} needs a note`);
     }
+  });
+});
+
+describe('pronunciation', () => {
+  it('gives every word a respelling with a stressed syllable, IPA with a stress mark, and a source label', () => {
+    for (const entry of ALL_ENTRIES) {
+      assert.match(entry.say, /^[A-Za-z' -]+$/, `${entry.id}: respelling uses letters, hyphens, spaces only`);
+      assert.match(entry.say, /\b[A-Z]{2,}\b|(^|[\s-])[A-Z]{2,}([\s-]|$)/, `${entry.id}: needs a stressed syllable in capitals`);
+      assert.ok(syllables(entry.say).some((s) => s.stressed), `${entry.id}: no stressed syllable`);
+      assert.match(entry.ipa, /^\/.*ˈ.*\/$/, `${entry.id}: IPA needs a primary stress mark`);
+      assert.ok(['in-game', 'wiki', 'guessed'].includes(entry.pron), entry.id);
+      if (entry.pron !== 'guessed') assert.ok(entry.pronNote, `${entry.id}: say where it is heard`);
+      // Every Orcish word gets at least one respelled word (an apostrophe may split one), so nothing is dropped.
+      assert.ok(entry.say.split(' ').length >= entry.orcish.split(/\s+/).length, `${entry.id}: word count`);
+    }
+  });
+
+  it('teaches "Zug zug" as heard in-game', () => {
+    const zug = ALL_ENTRIES[0];
+    assert.equal(zug?.say, 'ZOOG zoog');
+    assert.equal(zug?.pron, 'in-game');
+  });
+
+  it('turns a respelling into speech text: lower case, pauses for apostrophes, same word order', () => {
+    assert.equal(toSpeech('loke-TAR OH-gar'), 'loke-tar oh-gar');
+    assert.equal(toSpeech("MAHK'gor-ah"), 'mahk, gor-ah');
+    assert.equal(toSpeech('NO-koo  KILL ZILL-nok hah TAR'), 'no-koo kill zill-nok hah tar');
+  });
+
+  it('splits syllables and finds the stress', () => {
+    const parts = syllables('loke-TAR OH-gar');
+    assert.deepEqual(
+      parts.map((p) => [p.text, p.stressed, p.join]),
+      [
+        ['loke', false, '-'],
+        ['TAR', true, ' '],
+        ['OH', true, '-'],
+        ['gar', false, ''],
+      ],
+    );
+  });
+
+  it('only ever picks an English voice, British first, honouring an English choice', () => {
+    const voices = [
+      { name: 'Zosia', lang: 'pl-PL', voiceURI: 'pl', default: true },
+      { name: 'Samantha', lang: 'en-US', voiceURI: 'us' },
+      { name: 'Anna', lang: 'de-DE', voiceURI: 'de' },
+      { name: 'Daniel', lang: 'en-GB', voiceURI: 'gb' },
+      { name: 'Karen', lang: 'en_AU', voiceURI: 'au' },
+    ];
+    assert.deepEqual(
+      englishVoices(voices).map((v) => v.voiceURI),
+      ['gb', 'us', 'au'],
+    );
+    assert.equal(chooseVoice(voices)?.voiceURI, 'gb');
+    assert.equal(chooseVoice(voices, 'au')?.voiceURI, 'au');
+    assert.equal(chooseVoice(voices, 'pl')?.voiceURI, 'gb', 'a stored non-English choice is ignored');
+    assert.equal(chooseVoice(voices, 'gone')?.voiceURI, 'gb');
+    assert.equal(chooseVoice([voices[0], voices[2]]), null, 'no English voice: stay silent');
   });
 });

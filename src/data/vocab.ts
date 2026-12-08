@@ -7,6 +7,9 @@
  *  fan: a community reading, not an official translation. */
 export type Status = 'official' | 'uncertain' | 'fan';
 
+/** How sure the pronunciation is. */
+export type Pron = 'in-game' | 'wiki' | 'guessed';
+
 export interface Entry {
   id: string;
   /** The Orcish word or phrase, in its usual in-game spelling. */
@@ -23,6 +26,15 @@ export interface Entry {
   source: string;
   status: Status;
   note?: string;
+  /** Respelling for speech and display: hyphens split syllables, spaces split words, the stressed syllable is in
+   *  capitals. An apostrophe marks a short pause. */
+  say: string;
+  /** IPA with stress marks. */
+  ipa: string;
+  /** in-game: the word is voiced in a game (see pronNote); wiki: from a Warcraft Wiki pronunciation key;
+   *  guessed: no voice line or key we could check, so this is our reading of the spelling. */
+  pron: Pron;
+  pronNote?: string;
   /** Words with the same group are too alike to be wrong options for each other (two greetings, say). */
   group?: string;
 }
@@ -44,6 +56,10 @@ export const UNITS: Unit[] = [
     entries: [
       {
         id: 'zug-zug',
+        say: "ZOOG zoog",
+        ipa: "/ˈzuːɡ zuːɡ/",
+        pron: 'in-game',
+        pronNote: "Peon and grunt line in Warcraft II and III; orc NPC greeting in World of Warcraft.",
         group: 'ack',
         orcish: 'Zug zug',
         alts: ['Zug-zug'],
@@ -56,6 +72,9 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'throm-ka',
+        say: "THROM-kah",
+        ipa: "/ˈθrɒm.kɑː/",
+        pron: 'guessed',
         group: 'greeting',
         orcish: 'Throm-ka',
         alts: ["Throm'ka"],
@@ -68,6 +87,9 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'aka-magosh',
+        say: "AH-kah MAH-gosh",
+        ipa: "/ˈɑː.kɑː ˈmɑː.ɡɒʃ/",
+        pron: 'guessed',
         orcish: "Aka'magosh",
         meaning: 'A blessing on you and yours',
         short: 'A blessing on you and yours',
@@ -77,6 +99,10 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'mok-rah',
+        say: "moke-RAH",
+        ipa: "/moʊkˈrɑː/",
+        pron: 'in-game',
+        pronNote: "Orc NPC greeting in World of Warcraft; the stress is our best reading of it.",
         group: 'greeting',
         orcish: 'Mok-rah',
         meaning: 'A greeting (no literal translation)',
@@ -88,6 +114,10 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'lok-tar',
+        say: "loke-TAR",
+        ipa: "/loʊkˈtɑːr/",
+        pron: 'in-game',
+        pronNote: "Warcraft II peon and grunt line; orc NPC greeting in World of Warcraft.",
         orcish: "Lok'tar!",
         alts: ['Lok-tar', 'Loktar'],
         meaning: 'Victory! (a war cry, also a greeting in combat)',
@@ -107,6 +137,10 @@ export const UNITS: Unit[] = [
     entries: [
       {
         id: 'lok-tar-ogar',
+        say: "loke-TAR OH-gar",
+        ipa: "/loʊkˈtɑːr ˈoʊ.ɡɑːr/",
+        pron: 'guessed',
+        pronNote: "Lok'tar is heard in-game; ogar is guessed.",
         orcish: "Lok'tar ogar!",
         alts: ['Lok-tar ogar'],
         meaning: 'Victory or death!',
@@ -117,6 +151,10 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'lok-narash',
+        say: "loke nah-RAHSH",
+        ipa: "/loʊk nəˈrɑːʃ/",
+        pron: 'guessed',
+        pronNote: "Thrall shouts a similar \"Lok-narosh\" in Warcraft III.",
         orcish: 'Lok-Narash!',
         alts: ["Lok'narash"],
         meaning: 'To arms! / Arm yourselves!',
@@ -127,6 +165,9 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'gol-kosh',
+        say: "GOLE-kosh",
+        ipa: "/ˈɡoʊl.kɒʃ/",
+        pron: 'guessed',
         orcish: "Gol'kosh!",
         alts: ['Gol kosh'],
         meaning: 'By my axe! (an exclamation)',
@@ -137,6 +178,9 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'mok-thorin-ka',
+        say: "moke THOR-in kah",
+        ipa: "/moʊk ˈθɔː.rɪn kɑː/",
+        pron: 'guessed',
         orcish: 'Mok-thorin ka!',
         meaning: 'Engage the enemy!',
         short: 'Engage the enemy',
@@ -147,6 +191,9 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'kagh',
+        say: "KAHG",
+        ipa: "/ˈkɑːɡ/",
+        pron: 'guessed',
         orcish: 'Kagh!',
         meaning: 'Run!',
         short: 'Run',
@@ -164,6 +211,10 @@ export const UNITS: Unit[] = [
     entries: [
       {
         id: 'dabu',
+        say: "DAH-boo",
+        ipa: "/ˈdɑː.buː/",
+        pron: 'in-game',
+        pronNote: "Warcraft II and III unit line; orc NPC goodbye in World of Warcraft.",
         group: 'ack',
         orcish: 'Dabu',
         meaning: 'Yes / I obey (agreement)',
@@ -175,6 +226,10 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'swobu',
+        say: "SWOH-boo",
+        ipa: "/ˈswoʊ.buː/",
+        pron: 'in-game',
+        pronNote: "Peon and grunt line in Warcraft II, grunt line in Warcraft III.",
         group: 'ack',
         orcish: 'Swobu',
         meaning: 'As you command (unconfirmed)',
@@ -186,6 +241,10 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'lok-regar',
+        say: "loke REH-gar",
+        ipa: "/loʊk ˈreɪ.ɡɑːr/",
+        pron: 'guessed',
+        pronNote: "Thrall says a similar \"Lok-regar ogull\" in Warcraft III.",
         group: 'ack',
         orcish: 'Lok-Regar',
         meaning: 'Ready for orders',
@@ -196,6 +255,9 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'bin-mog',
+        say: "BIN mog guh-THAH-zag CHAH",
+        ipa: "/bɪn mɒɡ ɡəˈθɑː.zæɡ tʃɑː/",
+        pron: 'guessed',
         orcish: "Bin mog g'thazag cha",
         alts: ['Bin mog gthazag cha'],
         meaning: 'I will protect you',
@@ -214,6 +276,9 @@ export const UNITS: Unit[] = [
     entries: [
       {
         id: 'ur-gora',
+        say: "oor-GOR-ah",
+        ipa: "/ʊərˈɡɔː.rə/",
+        pron: 'guessed',
         orcish: "Ur'gora",
         meaning: 'Not-honor (the worst insult an orc can use)',
         short: 'Not-honor',
@@ -223,6 +288,9 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'mak-gora',
+        say: "mahk-GOR-ah",
+        ipa: "/mɑːkˈɡɔː.rə/",
+        pron: 'guessed',
         orcish: "Mak'gora",
         meaning: 'Duel of honor',
         short: 'Duel of honor',
@@ -232,6 +300,9 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'mak-rogahn',
+        say: "mahk-roh-GAHN",
+        ipa: "/ˌmɑːk.roʊˈɡɑːn/",
+        pron: 'guessed',
         orcish: "Mak'rogahn",
         meaning: 'Duel of will',
         short: 'Duel of will',
@@ -241,6 +312,9 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'dae-mon',
+        say: "DAY-mon",
+        ipa: "/ˈdeɪ.mɒn/",
+        pron: 'guessed',
         orcish: "Dae'mon",
         meaning: 'Twisted soul (archaic) / demon',
         short: 'Twisted soul',
@@ -251,6 +325,10 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'kek',
+        say: "KEK",
+        ipa: "/ˈkɛk/",
+        pron: 'guessed',
+        pronNote: "Only ever seen as text, so there is nothing to hear.",
         orcish: 'Kek',
         meaning: '"lol" (fan reading)',
         short: 'lol',
@@ -269,6 +347,10 @@ export const UNITS: Unit[] = [
     entries: [
       {
         id: 'mag-har',
+        say: "MAG-har",
+        ipa: "/ˈmæɡ.hɑːr/",
+        pron: 'wiki',
+        pronNote: "Warcraft Wiki: said much like \"Magyar\".",
         orcish: "Mag'har",
         meaning: 'Uncorrupted',
         short: 'Uncorrupted',
@@ -278,6 +360,9 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'om-gora',
+        say: "ohm-GOR-ah",
+        ipa: "/oʊmˈɡɔː.rə/",
+        pron: 'guessed',
         orcish: "Om'gora",
         meaning: 'Rite of honor',
         short: 'Rite of honor',
@@ -287,6 +372,9 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'dra-gora',
+        say: "drah-GOR-ah",
+        ipa: "/drɑːˈɡɔː.rə/",
+        pron: 'guessed',
         orcish: "Dra'gora",
         meaning: "Draenor's honor",
         short: "Draenor's honor",
@@ -296,6 +384,9 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'am-osh',
+        say: "ahm-OSH",
+        ipa: "/ɑːmˈɒʃ/",
+        pron: 'guessed',
         orcish: "Am'osh",
         meaning: 'A term of affection (no literal translation)',
         short: 'Dear one',
@@ -306,6 +397,10 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'blood-thunder',
+        say: "NO-koo KILL ZILL-nok hah TAR",
+        ipa: "/ˈnoʊ.kuː kɪl ˈzɪl.nɒk hɑː ˈtɑːr/",
+        pron: 'guessed',
+        pronNote: "Spoken in Saurfang's outro cinematic; this respelling is not checked against it.",
         orcish: "No'ku kil zil'nok ha tar",
         alts: ['Noku kil zilnok ha tar'],
         meaning: 'Blood and thunder, my son.',
@@ -324,6 +419,9 @@ export const UNITS: Unit[] = [
     entries: [
       {
         id: 'grommash',
+        say: "GROM-ash",
+        ipa: "/ˈɡrɒm.æʃ/",
+        pron: 'guessed',
         orcish: 'Grommash',
         meaning: "Giant's heart",
         short: "Giant's heart",
@@ -333,6 +431,9 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'garrosh',
+        say: "GAR-rosh",
+        ipa: "/ˈɡær.ɒʃ/",
+        pron: 'guessed',
         orcish: 'Garrosh',
         meaning: "Warrior's heart",
         short: "Warrior's heart",
@@ -342,6 +443,9 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'dranosh',
+        say: "DRAH-nosh",
+        ipa: "/ˈdrɑː.nɒʃ/",
+        pron: 'guessed',
         orcish: 'Dranosh',
         meaning: 'Heart of Draenor',
         short: 'Heart of Draenor',
@@ -351,6 +455,10 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'nagrand',
+        say: "nah-GRAHND",
+        ipa: "/ˌnɑːɡˈrɑːnd/",
+        pron: 'wiki',
+        pronNote: "Warcraft Wiki pronunciation key.",
         orcish: 'Nagrand',
         meaning: 'Land of Winds',
         short: 'Land of winds',
@@ -360,6 +468,10 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'oshu-gun',
+        say: "ah-shoo-GOON",
+        ipa: "/ˌɑːʃuːˈɡʊn/",
+        pron: 'wiki',
+        pronNote: "Warcraft Wiki pronunciation key.",
         orcish: "Oshu'gun",
         meaning: 'Mountain of Spirits',
         short: 'Mountain of spirits',
@@ -369,6 +481,9 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'wor-gol',
+        say: "WOR-gole",
+        ipa: "/ˈwɔːr.ɡoʊl/",
+        pron: 'guessed',
         orcish: "Wor'gol",
         meaning: 'Wolf Home',
         short: 'Wolf home',
@@ -378,6 +493,9 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'lok-tra',
+        say: "LOKE-trah",
+        ipa: "/ˈloʊk.trɑː/",
+        pron: 'guessed',
         orcish: "Lok'tra",
         meaning: 'A traditional song about a battle',
         short: 'Battle song',
