@@ -12,6 +12,13 @@ in real World of Warcraft Orcish, taught by Gruk, a grumpy peon drill-sergeant.
 - **Lessons** with intro cards and mixed exercises: pick the meaning, pick the Orcish, match pairs, type the phrase
   (apostrophes, hyphens and case are forgiven), build the sentence from tiles, and "which phrase did the grunt
   shout?" with the Web Speech API (falls back to written text when speech is missing or you can't listen).
+- **Pronunciation:** every word has an English-style respelling with the stressed syllable in capitals
+  (`loke-TAR OH-gar`), IPA, and a label saying how sure it is: _heard in-game_ (the word is voiced in Warcraft II,
+  III or by World of Warcraft NPCs), _Warcraft Wiki_ (from a wiki pronunciation key) or _guessed_ (no voice line or
+  key to check). Speech reads the respelling, not the spelling, slowly (0.85) and low (pitch 0.6), and only ever
+  with an English voice (en-GB first, then en-US), so a Polish or German phone never reads Orcish in its own
+  language. With no English voice, speaker buttons switch off and listening exercises are written. The ⚙ settings
+  let you pick a voice when the device has several English ones.
 - **XP, combos, hearts, daily streak, unit progress** and a **spaced-repetition review deck** (Leitner boxes:
   10 min, 1 day, 3 days, a week…), all saved in `localStorage`.
 - **Peon rank:** Peon → Grunt → Blademaster → Warchief.
@@ -32,6 +39,11 @@ annoyed lines are original.
   references behind them, and which readings are unconfirmed, RPG-only or fan-made.
 - [Orcish (language), Wowpedia](https://wowpedia.fandom.com/wiki/Orcish_(language)): cross-check of meanings and of
   the non-canon RPG glosses ("Well met", "I obey", "As you command").
+- [NPC quotes, Warcraft Wiki](https://warcraft.wiki.gg/wiki/NPC_quotes): orc NPCs in World of Warcraft say
+  "Zug-zug", "Lok-tar" and "Mok-rah" as greetings and "Dabu" as goodbye, which is why those are marked heard in-game.
+- [Nagrand](https://warcraft.wiki.gg/wiki/Nagrand), [Oshu'gun](https://warcraft.wiki.gg/wiki/Oshu%27gun) and
+  [Mag'har orc](https://warcraft.wiki.gg/wiki/Mag%27har_orc) on Warcraft Wiki: the pronunciation keys (and the
+  "like Magyar" note) behind the words marked Warcraft Wiki. The other respellings are our own readings and say so.
 - [Quotes of Warcraft III/Orc Horde, Warcraft Wiki](https://warcraft.wiki.gg/wiki/Quotes_of_Warcraft_III/Orc_Horde)
   and [Quotes of Warcraft II, Warcraft Wiki](https://warcraft.wiki.gg/wiki/Quotes_of_Warcraft_II): which units say
   "Zug zug", "Dabu", "Swobu" and "Lok'tar", and the theme of the peon's annoyed lines (paraphrased, not copied).
@@ -45,8 +57,10 @@ in the app.
 - `src/data/vocab.ts`: the vocabulary.
 - `src/logic/`: scoring, hearts and streak, spaced repetition, lesson building and answer checks, share links,
   saved state. Pure functions.
+- `src/logic/voice.ts`: English-only voice choice and respelling-to-speech text.
 - `src/ui/`: exercises, the mascot, speech. `src/main.ts`: views and routing. `src/style.css`.
-- `tests/logic.test.ts`: unit tests for scoring, spaced repetition, lessons, share links and stored state.
+- `tests/logic.test.ts`: unit tests for scoring, spaced repetition, lessons, share links, stored state, voice choice,
+  and that every word has a respelling with a stressed syllable and IPA with a stress mark.
 
 ```sh
 pnpm install
@@ -62,14 +76,15 @@ workspace with Claude Code tools: shell, file editing, web search and fetch, Git
 the wikis above, wrote the code, played every lesson in headless Chrome with a script that answers from the
 vocabulary file to check the flow, took the preview screenshot, and pushed.
 
-Tokens used, as measured for the session when this README was written (52 requests):
+Tokens used, as measured for the session (the totals were read just before the last push, so they are a hair
+short):
 
-| | tokens |
-| --- | ---: |
-| Input (uncached) | 106 |
-| Cache writes | 184,685 |
-| Cache reads | 11,959,615 |
-| Output | 103,283 |
+| | First build (52 requests) | Pronunciation update (41 requests) | Total (93 requests) |
+| --- | ---: | ---: | ---: |
+| Input (uncached) | 106 | 86 | 192 |
+| Cache writes | 184,685 | 231,291 | 415,976 |
+| Cache reads | 11,959,615 | 12,745,757 | 24,705,372 |
+| Output | 103,283 | 47,599 | 150,882 |
 
-Roughly half of the weighted usage was re-reading the instructions and context each turn, a quarter writing files,
-and the rest shell commands, screenshots and web research.
+Roughly half of the weighted usage was re-reading the instructions and context each turn, about a fifth writing
+files, and the rest shell commands, screenshots and web research.
