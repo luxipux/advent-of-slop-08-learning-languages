@@ -11,14 +11,16 @@ in real World of Warcraft Orcish, taught by Gruk, a grumpy peon drill-sergeant.
   _fan reading_. No words or translations are invented.
 - **Lessons** with intro cards and mixed exercises: pick the meaning, pick the Orcish, match pairs, type the phrase
   (apostrophes, hyphens and case are forgiven), build the sentence from tiles, and "which phrase did the grunt
-  shout?" with the Web Speech API (falls back to written text when speech is missing or you can't listen).
+  shout?" played from a recorded orc voice (see [Sources](#sources); if a recording cannot load, the browser's Web
+  Speech API reads the respelling, and "Can't listen now" shows the shout in writing).
 - **Pronunciation:** every word has an English-style respelling with the stressed syllable in capitals
   (`loke-TAR OH-gar`), IPA, and a label saying how sure it is: _heard in-game_ (the word is voiced in Warcraft II,
   III or by World of Warcraft NPCs), _Warcraft Wiki_ (from a wiki pronunciation key) or _guessed_ (no voice line or
-  key to check). Speech reads the respelling, not the spelling, slowly (0.85) and low (pitch 0.6), and only ever
-  with an English voice (en-GB first, then en-US), so a Polish or German phone never reads Orcish in its own
-  language. With no English voice, speaker buttons switch off and listening exercises are written. The ⚙ settings
-  let you pick a voice when the device has several English ones.
+  key to check). The 🔊 buttons, the intro cards, the listening exercise and the ⚙ settings test all play the
+  word's recording (`public/audio/<id>.mp3`); the listening exercise also has a "Slower" button (0.7× speed, pitch
+  kept). Only if a recording cannot load does the browser's Web Speech API read the respelling, slowly (0.85) and
+  low (pitch 0.6), and only ever with an English voice (en-GB first, then en-US), so a Polish or German phone never
+  reads Orcish in its own language. Zug zug is taught as "ZOG zog", as the Warcraft III grunt says it.
 - **XP, combos, hearts, daily streak, unit progress** and a **spaced-repetition review deck** (Leitner boxes:
   10 min, 1 day, 3 days, a week…), all saved in `localStorage`.
 - **Peon rank:** Peon → Grunt → Blademaster → Warchief.
@@ -30,8 +32,8 @@ in real World of Warcraft Orcish, taught by Gruk, a grumpy peon drill-sergeant.
   Backspace removes a tile, Escape quits a lesson.
 
 Unofficial fan project. World of Warcraft, Warcraft and Orcish lore © Blizzard Entertainment. No official art, logos
-or audio are used: the mascot is hand-written SVG, the voice is the browser's own speech synthesis, and the peon's
-annoyed lines are original.
+or audio are used: the mascot is hand-written SVG, the orc voice was synthesized for this course (no Blizzard audio
+is included), and the peon's annoyed lines are original.
 
 ## Sources
 
@@ -48,6 +50,14 @@ annoyed lines are original.
   and [Quotes of Warcraft II, Warcraft Wiki](https://warcraft.wiki.gg/wiki/Quotes_of_Warcraft_II): which units say
   "Zug zug", "Dabu", "Swobu" and "Lok'tar", and the theme of the peon's annoyed lines (paraphrased, not copied).
 
+- **Orc voice recordings** (`public/audio/`): synthesized with [Piper](https://github.com/OHF-Voice/piper1-gpl)
+  TTS, voice [en_US-joe-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/joe/medium) (voice
+  dataset: CC0), then processed with ffmpeg, rubberband and Praat (via the
+  [parselmouth](https://github.com/YannickJadoul/Parselmouth) Python library). The timing, pitch movement and timbre
+  of eight words (Zug zug, Throm-ka, Mok-rah, Lok'tar, Lok'tar ogar, Mok'thorin ka, Dabu, Swobu) were modelled on
+  Warcraft III grunt lines and World of Warcraft orc NPC lines, which were used only as a local reference for
+  analysis; the other words follow the style learned from them. No Blizzard audio is included in this repository.
+
 The wikis in turn cite Blizzard material such as the Horde Player's Guide, the Warcraft II manual, the novels
 (Lord of the Clans, Rise of the Horde, Cycle of Hatred…), quests and developer tweets; each entry's source is shown
 in the app.
@@ -57,10 +67,14 @@ in the app.
 - `src/data/vocab.ts`: the vocabulary.
 - `src/logic/`: scoring, hearts and streak, spaced repetition, lesson building and answer checks, share links,
   saved state. Pure functions.
-- `src/logic/voice.ts`: English-only voice choice and respelling-to-speech text.
+- `src/logic/voice.ts`: English-only voice choice and respelling-to-speech text (fallback).
+- `src/logic/audio.ts`: recording list and relative `./audio/<id>.mp3` paths. `src/ui/player.ts`: plays the
+  recordings, falls back to Web Speech.
 - `src/ui/`: exercises, the mascot, speech. `src/main.ts`: views and routing. `src/style.css`.
 - `tests/logic.test.ts`: unit tests for scoring, spaced repetition, lessons, share links, stored state, voice choice,
-  and that every word has a respelling with a stressed syllable and IPA with a stress mark.
+  that every word has a respelling with a stressed syllable and IPA with a stress mark, and that every word has its
+  recording in `public/audio/`.
+- `public/audio/`: the 31 recorded words (MP3, about 660 KB in total).
 
 ```sh
 pnpm install
@@ -70,6 +84,11 @@ pnpm build
 ```
 
 ## How it was made
+
+The recorded orc voice was made afterwards with Grok Bot: it found and analysed original Warcraft III / WoW orc
+lines locally, generated the 31 words with Piper (voice en_US-joe-medium), matched timing, pitch contour and timbre
+to the references with Praat PSOLA, and removed the distortion from an earlier render. That work is not part of the
+token counts below.
 
 Built in one session by **Claude Opus 5.5** (`claude-opus-5-5`) working as an agent in the Claude app (a cloud
 workspace with Claude Code tools: shell, file editing, web search and fetch, GitHub). It researched the vocabulary on

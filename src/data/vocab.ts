@@ -56,8 +56,8 @@ export const UNITS: Unit[] = [
     entries: [
       {
         id: 'zug-zug',
-        say: "ZOOG zoog",
-        ipa: "/ˈzuːɡ zuːɡ/",
+        say: "ZOG zog",
+        ipa: "/ˈzɔɡ zɔɡ/",
         pron: 'in-game',
         pronNote: "Peon and grunt line in Warcraft II and III; orc NPC greeting in World of Warcraft.",
         group: 'ack',
@@ -114,8 +114,8 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'lok-tar',
-        say: "loke-TAR",
-        ipa: "/loʊkˈtɑːr/",
+        say: "look-TAR",
+        ipa: "/lʊkˈtɑːr/",
         pron: 'in-game',
         pronNote: "Warcraft II peon and grunt line; orc NPC greeting in World of Warcraft.",
         orcish: "Lok'tar!",
@@ -137,8 +137,8 @@ export const UNITS: Unit[] = [
     entries: [
       {
         id: 'lok-tar-ogar',
-        say: "loke-TAR OH-gar",
-        ipa: "/loʊkˈtɑːr ˈoʊ.ɡɑːr/",
+        say: "look-TAR OH-gar",
+        ipa: "/lʊkˈtɑːr ˈoʊ.ɡɑːr/",
         pron: 'guessed',
         pronNote: "Lok'tar is heard in-game; ogar is guessed.",
         orcish: "Lok'tar ogar!",
@@ -151,8 +151,8 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'lok-narash',
-        say: "loke nah-RAHSH",
-        ipa: "/loʊk nəˈrɑːʃ/",
+        say: "look nah-RAHSH",
+        ipa: "/lʊk nəˈrɑːʃ/",
         pron: 'guessed',
         pronNote: "Thrall shouts a similar \"Lok-narosh\" in Warcraft III.",
         orcish: 'Lok-Narash!',
@@ -241,8 +241,8 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'lok-regar',
-        say: "loke REH-gar",
-        ipa: "/loʊk ˈreɪ.ɡɑːr/",
+        say: "look REH-gar",
+        ipa: "/lʊk ˈreɪ.ɡɑːr/",
         pron: 'guessed',
         pronNote: "Thrall says a similar \"Lok-regar ogull\" in Warcraft III.",
         group: 'ack',
@@ -493,8 +493,8 @@ export const UNITS: Unit[] = [
       },
       {
         id: 'lok-tra',
-        say: "LOKE-trah",
-        ipa: "/ˈloʊk.trɑː/",
+        say: "LOOK-trah",
+        ipa: "/ˈlʊk.trɑː/",
         pron: 'guessed',
         orcish: "Lok'tra",
         meaning: 'A traditional song about a battle',

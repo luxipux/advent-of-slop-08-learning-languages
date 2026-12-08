@@ -3,7 +3,7 @@
 import { ALL_ENTRIES, type Entry, type Pron } from '../data/vocab.ts';
 import { type GradedExercise, isTypedCorrect, shuffle, tilesCorrect } from '../logic/lesson.ts';
 import { syllables } from '../logic/voice.ts';
-import { canSpeak, speak, speechState } from './speech.ts';
+import { playWord } from './player.ts';
 
 const BY_ORCISH = new Map(ALL_ENTRIES.map((entry) => [entry.orcish, entry]));
 
@@ -37,35 +37,20 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-function speechProblem(): string | null {
-  const state = speechState();
-  if (state === 'none') return 'Speech is not available in this browser';
-  if (state === 'no-english') return 'No English voice on this device: add one in your system text-to-speech settings';
-  return null;
-}
-
-/** A speaker button that says the word's respelling. */
+/** A speaker button that plays the word's recording (or the browser voice if the recording fails). */
 export function speakButton(entry: Entry, label = 'Hear it'): HTMLButtonElement {
   const button = el(
     'button',
     { type: 'button', class: 'speak', 'aria-label': `${label}: ${entry.orcish}`, title: label },
     '🔊',
   );
-  const problem = speechProblem();
-  if (problem !== null) {
-    button.disabled = true;
-    button.title = problem;
-  }
   button.addEventListener('click', () => {
-    if (!speak(entry.say)) {
-      button.disabled = true;
-      button.title = speechProblem() ?? 'Speech failed';
-    }
+    playWord(entry);
   });
   return button;
 }
 
-/** The respelling with stressed syllables in bold: loke-<b>TAR</b> <b>OH</b>-gar. */
+/** The respelling with stressed syllables in bold: look-<b>TAR</b> <b>OH</b>-gar. */
 export function sayText(entry: Entry): HTMLElement {
   const out = el('span', { class: 'say', 'aria-label': `Say it: ${entry.say}` });
   for (const syllable of syllables(entry.say)) {
@@ -274,7 +259,7 @@ function matchExercise(entries: Entry[], onChange: () => void): Rendered {
         selected?.button.setAttribute('aria-pressed', 'false');
         selected = { side, id: entry.id, button };
         button.setAttribute('aria-pressed', 'true');
-        if (side === 'o') speak(entry.say);
+        if (side === 'o') playWord(entry);
         return;
       }
       const other = selected;
@@ -342,12 +327,11 @@ export function renderExercise(
         true,
       );
     case 'listen': {
-      if (!canSpeak()) return listenFallback(ex.entry, fallbackMeaning, onChange);
       const play = el('button', { type: 'button', class: 'listen-play' }, '🔊 ', el('span', { text: 'Play' }));
       const slow = el('button', { type: 'button', class: 'listen-slow', text: '🐢 Slower' });
-      // If speech fails after all (no English voice), switch to the written version.
-      play.addEventListener('click', () => speak(ex.entry.say) || cant.click());
-      slow.addEventListener('click', () => speak(ex.entry.say, true) || cant.click());
+      // Every word has a recording; if it cannot be loaded the browser voice is used instead.
+      play.addEventListener('click', () => playWord(ex.entry));
+      slow.addEventListener('click', () => playWord(ex.entry, true));
       const cant = el('button', { type: 'button', class: 'link-button', text: 'Can\'t listen now' });
       const rendered = choiceExercise(
         'Which phrase did the grunt shout?',
@@ -357,7 +341,8 @@ export function renderExercise(
         onChange,
         true,
       );
-      window.setTimeout(() => speak(ex.entry.say), 250);
+      // May be blocked by the browser's autoplay rule; the Play button always works.
+      window.setTimeout(() => playWord(ex.entry), 250);
       // Swap this exercise for its text version in place.
       cant.addEventListener('click', () => {
         const swapped = listenFallback(ex.entry, fallbackMeaning, onChange);

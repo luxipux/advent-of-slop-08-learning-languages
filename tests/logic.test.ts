@@ -21,6 +21,7 @@ import { decodeResult, encodeResult } from '../src/logic/share.ts';
 import { dueIds, INTERVALS, MAX_BOX, nextDue, reviewCard, weakestIds } from '../src/logic/srs.ts';
 import { mergeState } from '../src/logic/storage.ts';
 import { chooseVoice, englishVoices, syllables, toSpeech } from '../src/logic/voice.ts';
+import { audioUrl, hasRecording } from '../src/logic/audio.ts';
 
 // Deterministic random numbers for repeatable lessons.
 function seeded(seed: number): () => number {
@@ -221,7 +222,7 @@ describe('pronunciation', () => {
 
   it('teaches "Zug zug" as heard in-game', () => {
     const zug = ALL_ENTRIES[0];
-    assert.equal(zug?.say, 'ZOOG zoog');
+    assert.equal(zug?.say, 'ZOG zog');
     assert.equal(zug?.pron, 'in-game');
   });
 
@@ -261,5 +262,23 @@ describe('pronunciation', () => {
     assert.equal(chooseVoice(voices, 'pl')?.voiceURI, 'gb', 'a stored non-English choice is ignored');
     assert.equal(chooseVoice(voices, 'gone')?.voiceURI, 'gb');
     assert.equal(chooseVoice([voices[0], voices[2]]), null, 'no English voice: stay silent');
+  });
+});
+
+describe('recorded audio', () => {
+  it('has a recording file for every word, named after its id', async () => {
+    const { readdirSync } = await import('node:fs');
+    const files = new Set(readdirSync(new URL('../public/audio/', import.meta.url)).filter((f) => f.endsWith('.mp3')));
+    for (const entry of ALL_ENTRIES) {
+      assert.ok(hasRecording(entry.id), `${entry.id}: not listed as recorded`);
+      assert.ok(files.has(`${entry.id}.mp3`), `${entry.id}: public/audio/${entry.id}.mp3 missing`);
+    }
+    assert.equal(files.size, ALL_ENTRIES.length, 'no stray files in public/audio');
+  });
+
+  it('builds relative audio paths that work under a GitHub Pages subpath', () => {
+    assert.equal(audioUrl('zug-zug'), './audio/zug-zug.mp3');
+    assert.equal(audioUrl('zug-zug', './'), './audio/zug-zug.mp3');
+    assert.equal(audioUrl('lok-tar', '/repo'), '/repo/audio/lok-tar.mp3');
   });
 });

@@ -33,15 +33,9 @@ import { dueIds, nextDue, reviewCard, strength, weakestIds } from './logic/srs.t
 import { loadState, saveState } from './logic/storage.ts';
 import { el, pronLine, type Rendered, renderExercise } from './ui/exercises.ts';
 import { createMascot, type Mascot } from './ui/mascot.ts';
-import {
-  availableVoices,
-  currentVoice,
-  onVoicesChanged,
-  setPreferredVoice,
-  speak,
-  speechState,
-  stopSpeaking,
-} from './ui/speech.ts';
+import { setPreferredVoice } from './ui/speech.ts';
+import { LOK_TAR_OGAR, playWord, preloadRecordings, stopAll, ZUG_ZUG } from './ui/player.ts';
+import { RECORDED_IDS } from './logic/audio.ts';
 
 const root = document.querySelector<HTMLElement>('#app');
 if (root === null) throw new Error('Missing #app in index.html');
@@ -145,7 +139,7 @@ const footer = el(
     {},
     el('strong', { text: 'Unofficial fan project. ' }),
     'World of Warcraft, Warcraft and Orcish lore © Blizzard Entertainment. No official art, logos or audio are used: ',
-    'Gruk the peon is hand-drawn SVG and the voice is your browser’s own speech synthesis.',
+    'Gruk the peon is hand-drawn SVG and the orc voice is synthesized for this course; no official audio is used.',
   ),
   el(
     'p',
@@ -159,6 +153,7 @@ const footer = el(
 );
 
 app.append(header, tabs, view, footer);
+preloadRecordings(RECORDED_IDS);
 
 function drawStats(): void {
   syncHearts();
@@ -186,40 +181,13 @@ function drawSettings(): void {
   const close = el('button', { type: 'button', class: 'button secondary', text: 'Done' });
   close.addEventListener('click', () => settings.close());
   const voiceBox = el('div', { class: 'voice-box' });
-  const speech = speechState();
-  if (speech === 'none') {
-    voiceBox.append(el('p', { class: 'muted', text: 'This browser cannot speak. Listening exercises show the shout in writing instead.' }));
-  } else if (speech === 'no-english') {
-    voiceBox.append(
-      el('p', { class: 'muted', text: 'No English voice found on this device, so Gruk stays quiet rather than read Orcish in another language. Add an English voice in your system text-to-speech settings; until then listening exercises are written.' }),
-    );
-  } else if (speech === 'loading') {
-    voiceBox.append(el('p', { class: 'muted', text: 'Looking for voices…' }));
-  } else {
-    const voices = availableVoices();
-    if (voices.length > 1) {
-      const select = el('select', { id: 'voice-select', class: 'voice-select' });
-      select.append(el('option', { value: '', text: 'Automatic (best English voice)' }));
-      for (const voice of voices) select.append(el('option', { value: voice.voiceURI, text: `${voice.name} · ${voice.lang}` }));
-      select.value = voices.some((v) => v.voiceURI === state.voice) ? state.voice : '';
-      select.addEventListener('change', () => {
-        state.voice = select.value;
-        setPreferredVoice(state.voice);
-        commit();
-        speak('ZOOG zoog');
-      });
-      voiceBox.append(el('label', { for: 'voice-select', class: 'eyebrow', text: 'Voice (English only)' }), select);
-    } else {
-      voiceBox.append(el('p', { class: 'muted', text: `Voice: ${currentVoice()?.name ?? 'your browser’s English voice'}` }));
-    }
-    const test = el('button', { type: 'button', class: 'button secondary', text: '🔊 Test: Lok’tar ogar!' });
-    test.addEventListener('click', () => speak('loke-TAR OH-gar'));
-    voiceBox.append(test);
-  }
+  const test = el('button', { type: 'button', class: 'button secondary', text: '🔊 Test: Lok’tar ogar!' });
+  test.addEventListener('click', () => playWord(LOK_TAR_OGAR));
+  voiceBox.append(test);
   settings.replaceChildren(
     el('h2', { id: 'settings-title', text: 'Settings' }),
     el('h3', { class: 'eyebrow', text: 'Pronunciation' }),
-    el('p', { class: 'small', text: 'Words are read from an English-style respelling (stressed syllable in capitals), slowly and low, with an English voice.' }),
+    el('p', { class: 'small', text: 'Every word is played from a recording made for this course: a synthesized orc voice (Piper) shaped after the Warcraft III and WoW orc lines. If a recording cannot be loaded, the browser’s English voice reads the respelling instead.' }),
     voiceBox,
     close,
   );
@@ -228,9 +196,6 @@ function drawSettings(): void {
 gear.addEventListener('click', () => {
   drawSettings();
   settings.showModal();
-});
-onVoicesChanged(() => {
-  if (settings.open) drawSettings();
 });
 
 // ---------------------------------------------------------------- keys & routing
@@ -248,7 +213,7 @@ function leaveSession(): void {
   cleanup = null;
   onKey = null;
   document.body.classList.remove('in-session');
-  stopSpeaking();
+  stopAll();
 }
 
 function show(...children: (Node | string)[]): void {
@@ -612,7 +577,7 @@ function runSession(options: {
       );
       if (entry.id === 'zug-zug') mascot.say('Zug zug! Every peon’s first word.', 'Say it when told to do anything.', 'happy');
       else mascot.say(`${entry.orcish} Remember that.`, undefined, 'idle');
-      speak(entry.say);
+      playWord(entry);
       main.textContent = 'Zug zug!';
       main.disabled = false;
       main.focus();
