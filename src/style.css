@@ -42,9 +42,22 @@ body {
 }
 
 #app {
-  max-width: 640px;
+  max-width: 1100px;
   margin: 0 auto;
   padding: 0 1rem;
+}
+
+.view,
+.topbar,
+.tabs,
+.footer {
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.view.wide {
+  max-width: none;
 }
 
 a {
@@ -272,6 +285,7 @@ body.in-session {
   font-size: 1.15rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
   transition: transform 0.06s, box-shadow 0.06s, filter 0.15s;
@@ -584,8 +598,8 @@ body.in-session {
 }
 
 .ladder li {
-  flex: 1;
-  padding: 0.3rem 0.2rem;
+  flex: 1 1 auto;
+  padding: 0.3rem 0.35rem;
   border-radius: 8px;
   background: #120d0a;
   color: var(--muted);
@@ -1395,5 +1409,55 @@ body.in-session {
 
   .word-grid {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 1000px) {
+  .topbar,
+  .tabs,
+  .footer {
+    max-width: none;
+  }
+
+  .tabs {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .home-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .home-side {
+    position: sticky;
+    top: 1rem;
+  }
+
+  .home-side .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .home-side .mascot-peon {
+    width: 9.5rem;
+    height: 10rem;
+  }
+
+  .home-side .bubble-line {
+    font-size: 1.35rem;
+  }
+
+  .home-main .section-title {
+    margin-top: 0.5rem;
+  }
+
+  .path {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .word-grid {
+    grid-template-columns: repeat(3, 1fr);
   }
 }

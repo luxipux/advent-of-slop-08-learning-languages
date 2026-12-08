@@ -186,6 +186,7 @@ function leaveSession(): void {
 }
 
 function show(...children: (Node | string)[]): void {
+  view.className = 'view';
   view.replaceChildren(...children);
   window.scrollTo(0, 0);
 }
@@ -399,7 +400,15 @@ function showHome(): void {
     ),
   );
 
-  show(hero, rankCard(), el('h2', { class: 'section-title', text: 'The path' }), path);
+  show(
+    el(
+      'div',
+      { class: 'home-grid' },
+      el('div', { class: 'home-side' }, hero, rankCard()),
+      el('div', { class: 'home-main' }, el('h2', { class: 'section-title', text: 'The path' }), path),
+    ),
+  );
+  view.classList.add('wide');
 }
 
 // ---------------------------------------------------------------- lessons & reviews
@@ -799,6 +808,7 @@ function showWords(): void {
     legend,
     ...sections,
   );
+  view.classList.add('wide');
 }
 
 // ---------------------------------------------------------------- Trial of the Horde
