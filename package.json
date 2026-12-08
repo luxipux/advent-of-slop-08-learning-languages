@@ -1,11 +1,12 @@
 {
-  "name": "advent-of-slop-entry",
+  "name": "grunt-academy",
   "type": "module",
   "private": true,
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test \"tests/*.test.ts\""
   },
   "packageManager": "pnpm@11.5.2",
   "devDependencies": {
