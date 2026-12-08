@@ -1,8 +1,11 @@
 // Draws one exercise and knows whether it was answered right.
 
-import type { Entry } from '../data/vocab.ts';
+import { ALL_ENTRIES, type Entry, type Pron } from '../data/vocab.ts';
 import { type GradedExercise, isTypedCorrect, shuffle, tilesCorrect } from '../logic/lesson.ts';
-import { canSpeak, speak } from './speech.ts';
+import { syllables } from '../logic/voice.ts';
+import { canSpeak, speak, speechState } from './speech.ts';
+
+const BY_ORCISH = new Map(ALL_ENTRIES.map((entry) => [entry.orcish, entry]));
 
 export interface Rendered {
   element: HTMLElement;
@@ -34,14 +37,61 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-export function speakButton(text: string, label = 'Hear it'): HTMLButtonElement {
-  const button = el('button', { type: 'button', class: 'speak', 'aria-label': `${label}: ${text}`, title: label }, '🔊');
-  if (!canSpeak()) {
+function speechProblem(): string | null {
+  const state = speechState();
+  if (state === 'none') return 'Speech is not available in this browser';
+  if (state === 'no-english') return 'No English voice on this device: add one in your system text-to-speech settings';
+  return null;
+}
+
+/** A speaker button that says the word's respelling. */
+export function speakButton(entry: Entry, label = 'Hear it'): HTMLButtonElement {
+  const button = el(
+    'button',
+    { type: 'button', class: 'speak', 'aria-label': `${label}: ${entry.orcish}`, title: label },
+    '🔊',
+  );
+  const problem = speechProblem();
+  if (problem !== null) {
     button.disabled = true;
-    button.title = 'Speech is not available in this browser';
+    button.title = problem;
   }
-  button.addEventListener('click', () => speak(text));
+  button.addEventListener('click', () => {
+    if (!speak(entry.say)) {
+      button.disabled = true;
+      button.title = speechProblem() ?? 'Speech failed';
+    }
+  });
   return button;
+}
+
+/** The respelling with stressed syllables in bold: loke-<b>TAR</b> <b>OH</b>-gar. */
+export function sayText(entry: Entry): HTMLElement {
+  const out = el('span', { class: 'say', 'aria-label': `Say it: ${entry.say}` });
+  for (const syllable of syllables(entry.say)) {
+    out.append(syllable.stressed ? el('b', { text: syllable.text }) : syllable.text, syllable.join);
+  }
+  return out;
+}
+
+const PRON_TAG: Record<Pron, { text: string; title: string }> = {
+  'in-game': { text: 'heard in-game', title: 'This word is voiced in a Warcraft game' },
+  wiki: { text: 'Warcraft Wiki', title: 'From a Warcraft Wiki pronunciation key' },
+  guessed: { text: 'guessed', title: 'No voice line or pronunciation key to check: this is a reading of the spelling' },
+};
+
+/** Speaker button, respelling, IPA and how sure the pronunciation is. */
+export function pronLine(entry: Entry, withButton = true): HTMLElement {
+  const tag = PRON_TAG[entry.pron];
+  const title = entry.pronNote === undefined ? tag.title : `${tag.title}. ${entry.pronNote}`;
+  return el(
+    'p',
+    { class: 'pron' },
+    withButton ? speakButton(entry) : null,
+    sayText(entry),
+    el('span', { class: 'ipa', text: entry.ipa }),
+    el('span', { class: `pron-tag pron-${entry.pron}`, title, text: tag.text }),
+  );
 }
 
 function prompt(title: string, ...body: (Node | string)[]): HTMLElement {
@@ -60,11 +110,17 @@ function choiceExercise(
   let picked = -1;
   let locked = false;
   const buttons = options.map((text, i) => {
+    const entry = orcishOptions ? BY_ORCISH.get(text) : undefined;
     const button = el(
       'button',
       { type: 'button', class: `choice${orcishOptions ? ' orcish' : ''}`, 'aria-pressed': 'false' },
       el('kbd', { text: String(i + 1) }),
-      el('span', { text }),
+      el(
+        'span',
+        { class: 'opt' },
+        el('span', { class: 'opt-text', text }),
+        entry === undefined ? null : el('span', { class: 'opt-say' }, sayText(entry)),
+      ),
     );
     button.addEventListener('click', () => pick(i));
     return button;
@@ -172,7 +228,7 @@ function tileExercise(ex: Extract<GradedExercise, { kind: 'tiles' }>, onChange: 
   const title = ex.toOrcish ? 'Build it in Orcish' : 'Build the meaning';
   const shown = ex.toOrcish
     ? el('p', { class: 'big-meaning', text: `“${ex.entry.short}”` })
-    : el('p', { class: 'big-orcish' }, ex.entry.orcish, ' ', speakButton(ex.entry.orcish));
+    : el('div', {}, el('p', { class: 'big-orcish', text: ex.entry.orcish }), pronLine(ex.entry));
   const element = el('div', { class: 'exercise' }, prompt(title, shown), line, bank);
   draw();
   return {
@@ -218,7 +274,7 @@ function matchExercise(entries: Entry[], onChange: () => void): Rendered {
         selected?.button.setAttribute('aria-pressed', 'false');
         selected = { side, id: entry.id, button };
         button.setAttribute('aria-pressed', 'true');
-        if (side === 'o') speak(entry.orcish);
+        if (side === 'o') speak(entry.say);
         return;
       }
       const other = selected;
@@ -270,7 +326,7 @@ export function renderExercise(
     case 'pickMeaning':
       return choiceExercise(
         'What does this mean?',
-        [el('p', { class: 'big-orcish' }, ex.entry.orcish, ' ', speakButton(ex.entry.orcish))],
+        [el('p', { class: 'big-orcish', text: ex.entry.orcish }), pronLine(ex.entry)],
         ex.options,
         ex.answer,
         onChange,
@@ -289,8 +345,9 @@ export function renderExercise(
       if (!canSpeak()) return listenFallback(ex.entry, fallbackMeaning, onChange);
       const play = el('button', { type: 'button', class: 'listen-play' }, '🔊 ', el('span', { text: 'Play' }));
       const slow = el('button', { type: 'button', class: 'listen-slow', text: '🐢 Slower' });
-      play.addEventListener('click', () => speak(ex.entry.orcish));
-      slow.addEventListener('click', () => speak(ex.entry.orcish, true));
+      // If speech fails after all (no English voice), switch to the written version.
+      play.addEventListener('click', () => speak(ex.entry.say) || cant.click());
+      slow.addEventListener('click', () => speak(ex.entry.say, true) || cant.click());
       const cant = el('button', { type: 'button', class: 'link-button', text: 'Can\'t listen now' });
       const rendered = choiceExercise(
         'Which phrase did the grunt shout?',
@@ -300,7 +357,7 @@ export function renderExercise(
         onChange,
         true,
       );
-      window.setTimeout(() => speak(ex.entry.orcish), 250);
+      window.setTimeout(() => speak(ex.entry.say), 250);
       // Swap this exercise for its text version in place.
       cant.addEventListener('click', () => {
         const swapped = listenFallback(ex.entry, fallbackMeaning, onChange);
@@ -329,7 +386,7 @@ function listenFallback(
   const ex = fallbackMeaning(entry);
   return choiceExercise(
     'The grunt shouts… what does it mean?',
-    [el('p', { class: 'big-orcish shout', text: `“${entry.orcish.toUpperCase()}”` })],
+    [el('p', { class: 'big-orcish shout', text: `“${entry.orcish.toUpperCase()}”` }), pronLine(entry, false)],
     ex.options,
     ex.answer,
     onChange,

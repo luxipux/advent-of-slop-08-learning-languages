@@ -31,15 +31,24 @@ import {
 import { cleanName, decodeResult, encodeResult } from './logic/share.ts';
 import { dueIds, nextDue, reviewCard, strength, weakestIds } from './logic/srs.ts';
 import { loadState, saveState } from './logic/storage.ts';
-import { el, type Rendered, renderExercise, speakButton } from './ui/exercises.ts';
+import { el, pronLine, type Rendered, renderExercise } from './ui/exercises.ts';
 import { createMascot, type Mascot } from './ui/mascot.ts';
-import { canSpeak, speak } from './ui/speech.ts';
+import {
+  availableVoices,
+  currentVoice,
+  onVoicesChanged,
+  setPreferredVoice,
+  speak,
+  speechState,
+  stopSpeaking,
+} from './ui/speech.ts';
 
 const root = document.querySelector<HTMLElement>('#app');
 if (root === null) throw new Error('Missing #app in index.html');
 const app: HTMLElement = root;
 
 let state = loadState(Date.now());
+setPreferredVoice(state.voice);
 
 // ---------------------------------------------------------------- state helpers
 
@@ -106,7 +115,8 @@ const brand = el(
   el('span', { class: 'brand-mark', 'aria-hidden': 'true', text: '⚒' }),
   el('span', { class: 'brand-name' }, 'Grunt ', el('b', { text: 'Academy' })),
 );
-const header = el('header', { class: 'topbar' }, brand, stats);
+const gear = el('button', { type: 'button', class: 'gear', 'aria-label': 'Settings', title: 'Settings', text: '⚙' });
+const header = el('header', { class: 'topbar' }, brand, el('div', { class: 'topbar-right' }, stats, gear));
 const view = el('main', { class: 'view', id: 'view', tabindex: '-1' });
 
 const TABS = [
@@ -167,6 +177,62 @@ function drawStats(): void {
 
 window.setInterval(drawStats, 30_000);
 
+// ---------------------------------------------------------------- settings
+
+const settings = el('dialog', { class: 'settings', 'aria-labelledby': 'settings-title' });
+document.body.append(settings);
+
+function drawSettings(): void {
+  const close = el('button', { type: 'button', class: 'button secondary', text: 'Done' });
+  close.addEventListener('click', () => settings.close());
+  const voiceBox = el('div', { class: 'voice-box' });
+  const speech = speechState();
+  if (speech === 'none') {
+    voiceBox.append(el('p', { class: 'muted', text: 'This browser cannot speak. Listening exercises show the shout in writing instead.' }));
+  } else if (speech === 'no-english') {
+    voiceBox.append(
+      el('p', { class: 'muted', text: 'No English voice found on this device, so Gruk stays quiet rather than read Orcish in another language. Add an English voice in your system text-to-speech settings; until then listening exercises are written.' }),
+    );
+  } else if (speech === 'loading') {
+    voiceBox.append(el('p', { class: 'muted', text: 'Looking for voices…' }));
+  } else {
+    const voices = availableVoices();
+    if (voices.length > 1) {
+      const select = el('select', { id: 'voice-select', class: 'voice-select' });
+      select.append(el('option', { value: '', text: 'Automatic (best English voice)' }));
+      for (const voice of voices) select.append(el('option', { value: voice.voiceURI, text: `${voice.name} · ${voice.lang}` }));
+      select.value = voices.some((v) => v.voiceURI === state.voice) ? state.voice : '';
+      select.addEventListener('change', () => {
+        state.voice = select.value;
+        setPreferredVoice(state.voice);
+        commit();
+        speak('ZOOG zoog');
+      });
+      voiceBox.append(el('label', { for: 'voice-select', class: 'eyebrow', text: 'Voice (English only)' }), select);
+    } else {
+      voiceBox.append(el('p', { class: 'muted', text: `Voice: ${currentVoice()?.name ?? 'your browser’s English voice'}` }));
+    }
+    const test = el('button', { type: 'button', class: 'button secondary', text: '🔊 Test: Lok’tar ogar!' });
+    test.addEventListener('click', () => speak('loke-TAR OH-gar'));
+    voiceBox.append(test);
+  }
+  settings.replaceChildren(
+    el('h2', { id: 'settings-title', text: 'Settings' }),
+    el('h3', { class: 'eyebrow', text: 'Pronunciation' }),
+    el('p', { class: 'small', text: 'Words are read from an English-style respelling (stressed syllable in capitals), slowly and low, with an English voice.' }),
+    voiceBox,
+    close,
+  );
+}
+
+gear.addEventListener('click', () => {
+  drawSettings();
+  settings.showModal();
+});
+onVoicesChanged(() => {
+  if (settings.open) drawSettings();
+});
+
 // ---------------------------------------------------------------- keys & routing
 
 let onKey: ((event: KeyboardEvent) => void) | null = null;
@@ -182,7 +248,7 @@ function leaveSession(): void {
   cleanup = null;
   onKey = null;
   document.body.classList.remove('in-session');
-  if (canSpeak()) speechSynthesis.cancel();
+  stopSpeaking();
 }
 
 function show(...children: (Node | string)[]): void {
@@ -537,7 +603,8 @@ function runSession(options: {
           'div',
           { class: 'exercise intro' },
           el('p', { class: 'eyebrow', text: 'New word' }),
-          el('p', { class: 'big-orcish' }, entry.orcish, ' ', speakButton(entry.orcish)),
+          el('p', { class: 'big-orcish', text: entry.orcish }),
+          pronLine(entry),
           el('p', { class: 'big-meaning', text: entry.meaning }),
           entry.status === 'official' ? null : statusBadge(entry.status),
           entryDetails(entry),
@@ -545,7 +612,7 @@ function runSession(options: {
       );
       if (entry.id === 'zug-zug') mascot.say('Zug zug! Every peon’s first word.', 'Say it when told to do anything.', 'happy');
       else mascot.say(`${entry.orcish} Remember that.`, undefined, 'idle');
-      speak(entry.orcish);
+      speak(entry.say);
       main.textContent = 'Zug zug!';
       main.disabled = false;
       main.focus();
@@ -573,6 +640,7 @@ function runSession(options: {
     if (exercise.kind !== 'match') {
       details.push(
         el('p', { class: 'feedback-word' }, el('b', { text: exercise.entry.orcish }), ` = ${exercise.entry.meaning}`),
+        pronLine(exercise.entry),
         entryDetails(exercise.entry),
       );
     }
@@ -780,6 +848,19 @@ function showWords(): void {
     statusBadge('fan'),
     ' community reading, not official',
   );
+  const pronLegend = el(
+    'p',
+    { class: 'legend' },
+    'Pronunciation: stressed syllable in ',
+    el('b', { text: 'CAPITALS' }),
+    ', then IPA. ',
+    el('span', { class: 'pron-tag pron-in-game', text: 'heard in-game' }),
+    ' voiced in a Warcraft game · ',
+    el('span', { class: 'pron-tag pron-wiki', text: 'Warcraft Wiki' }),
+    ' from a wiki pronunciation key · ',
+    el('span', { class: 'pron-tag pron-guessed', text: 'guessed' }),
+    ' no voice line to check, read from the spelling',
+  );
   const sections = UNITS.map((unit, u) =>
     el(
       'section',
@@ -793,7 +874,8 @@ function showWords(): void {
           return el(
             'article',
             { class: 'card word-card' },
-            el('div', { class: 'word-top' }, el('h3', { class: 'orcish', text: entry.orcish }), speakButton(entry.orcish)),
+            el('h3', { class: 'orcish', text: entry.orcish }),
+            pronLine(entry),
             el('p', { class: 'word-meaning', text: entry.meaning }),
             el('p', {}, statusBadge(entry.status), card ? el('span', { class: 'small learned', text: ` · learned, box ${card.box}` }) : ''),
             entryDetails(entry),
@@ -806,6 +888,7 @@ function showWords(): void {
     el('h1', { class: 'page-title', text: 'Phrasebook' }),
     el('p', { class: 'muted', text: `All ${ALL_ENTRIES.length} words and phrases, with who says them and where each meaning comes from.` }),
     legend,
+    pronLegend,
     ...sections,
   );
   view.classList.add('wide');

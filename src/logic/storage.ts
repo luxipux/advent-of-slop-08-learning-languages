@@ -16,6 +16,8 @@ export interface SaveState {
   orcName: string;
   answered: number;
   correct: number;
+  /** voiceURI of the chosen English voice, '' for automatic. */
+  voice: string;
 }
 
 export const STORAGE_KEY = 'grunt-academy-v1';
@@ -33,6 +35,7 @@ export function freshState(now: number): SaveState {
     orcName: '',
     answered: 0,
     correct: 0,
+    voice: '',
   };
 }
 
@@ -71,6 +74,7 @@ export function mergeState(raw: unknown, now: number): SaveState {
     orcName: typeof raw.orcName === 'string' ? raw.orcName.slice(0, 24) : '',
     answered: Math.max(0, num(raw.answered, 0)),
     correct: Math.max(0, num(raw.correct, 0)),
+    voice: typeof raw.voice === 'string' ? raw.voice.slice(0, 300) : '',
   };
 }
 

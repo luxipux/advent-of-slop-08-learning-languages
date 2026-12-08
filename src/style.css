@@ -877,7 +877,7 @@ body.in-session {
   font-size: 1.05rem;
 }
 
-.choice.orcish span,
+.choice.orcish .opt-text,
 .pair.orcish,
 .tile.orcish {
   font-family: var(--orc);
@@ -1460,4 +1460,132 @@ body.in-session {
   .word-grid {
     grid-template-columns: repeat(3, 1fr);
   }
+}
+
+/* ------------------------------------------------------------ pronunciation & settings */
+
+.pron {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  margin: 0.2rem 0 0.6rem;
+}
+
+.say {
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.say b {
+  color: var(--gold);
+  font-weight: 900;
+}
+
+.ipa {
+  font-family: 'Charis SIL', 'Doulos SIL', 'Gentium Plus', 'Noto Serif', 'DejaVu Serif', serif;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.pron-tag {
+  display: inline-block;
+  padding: 0.05rem 0.45rem;
+  border-radius: 6px;
+  border: 1px solid currentColor;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: help;
+}
+
+.pron-in-game {
+  color: #9be07a;
+}
+
+.pron-wiki {
+  color: #8fc8f0;
+}
+
+.pron-guessed {
+  color: #f2c75c;
+  border-style: dashed;
+}
+
+.feedback .pron {
+  margin: 0.3rem 0;
+}
+
+.opt {
+  display: grid;
+  gap: 0.05rem;
+}
+
+.opt-say {
+  font-family: system-ui, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.opt-say b {
+  color: var(--text);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.gear {
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.settings {
+  width: min(28rem, calc(100vw - 2rem));
+  padding: 1.25rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+}
+
+.settings::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+.settings h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1.3rem;
+  text-transform: uppercase;
+}
+
+.settings h3 {
+  margin-top: 0.5rem;
+}
+
+.voice-box {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.voice-select {
+  width: 100%;
+  padding: 0.6rem;
+  border-radius: 10px;
+  border: 2px solid var(--line);
+  background: #120d0a;
+  color: var(--text);
+  font: inherit;
 }
